@@ -3,7 +3,7 @@
 import { useState, useMemo, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { Plus, Trash2, Pencil, X, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Printer, Send, CheckCircle2, Truck, Container, RotateCcw, EyeOff, Eye, FileDown, CalendarCheck, CalendarRange, CalendarDays } from 'lucide-react'
+import { Plus, Trash2, Pencil, X, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Printer, Send, CheckCircle2, Truck, Container, RotateCcw, EyeOff, Eye, FileDown, CalendarCheck, CalendarRange, CalendarDays, Clock } from 'lucide-react'
 import { toast } from 'sonner'
 import { AnimatePresence, motion, useReducedMotion, type Transition } from 'motion/react'
 import { createClient } from '@/lib/supabase/client'
@@ -122,26 +122,38 @@ function ActionBtn({ tone = 'neutral', active, className, children, ...props }: 
 }
 
 /**
- * Carga concluída (chegada confirmada pelo faturamento) recolhida a um card
- * verde de duas linhas: dentro do dia, só as cargas que ainda faltam aparecem
- * completas. Clicar abre o card inteiro; "Recolher" dentro dele devolve pra linha.
+ * Toda carga nasce recolhida a um card de duas linhas (pedido da Logística,
+ * 01/10/2026). Concluída (chegada confirmada) = verde, como sempre — é o sinal
+ * operacional da equipe. Ainda não confirmada = card neutro (escuro) com relógio
+ * e status em âmbar. Clicar abre o card inteiro; "Recolher"
+ * dentro dele devolve pra linha.
  */
-function CardConcluido({ ag, hora, onAbrir }: { ag: Programacao; hora: string | null; onAbrir: () => void }) {
+function CardRecolhido({ ag, hora, onAbrir }: { ag: Programacao; hora: string | null; onAbrir: () => void }) {
+  const concluida = !!ag.confirmado_em
   return (
     <button
       type="button"
       onClick={onAbrir}
-      title="Carga concluída — clique pra abrir o card"
-      className="flex w-full items-start gap-1 rounded-lg border border-brand-500 bg-brand-500/15 px-2.5 py-2 text-left transition-colors hover:bg-brand-500/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+      title={concluida ? 'Carga concluída — clique pra abrir o card' : 'Carga ainda não confirmada — clique pra abrir o card'}
+      className={cn(
+        'flex w-full items-start gap-1 rounded-lg border px-2.5 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500',
+        concluida
+          ? 'border-brand-500 bg-brand-500/15 hover:bg-brand-500/25'
+          : 'border-industrial-300 bg-industrial-100 hover:border-industrial-500 hover:bg-industrial-200',
+      )}
     >
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold leading-snug text-industrial-900 [overflow-wrap:anywhere]" title={ag.cliente || undefined}>
           {partirCliente(ag.cliente).nome || <span className="font-normal text-industrial-500">Sem cliente</span>}
         </p>
         <p className="mt-0.5 flex flex-wrap items-center gap-x-1 text-[11px] text-industrial-600">
-          <CheckCircle2 className="size-3.5 shrink-0 text-brand-400" aria-hidden="true" />
+          {concluida
+            ? <CheckCircle2 className="size-3.5 shrink-0 text-brand-400" aria-hidden="true" />
+            : <Clock className="size-3.5 shrink-0 text-amber-400" aria-hidden="true" />}
           <span className="font-mono font-bold text-industrial-800">{tonsDoAgendamento(ag).toFixed(2)} ton</span>
-          {hora && <span>· chegou {hora}</span>}
+          {concluida
+            ? hora && <span>· chegou {hora}</span>
+            : <span className="text-amber-300/90">· {ag.solicitacao_status ? SOLICITACAO_STATUS_LABEL[ag.solicitacao_status].toLowerCase() : 'sem transportadora'}</span>}
         </p>
       </div>
       <ChevronDown className="mt-0.5 size-3.5 shrink-0 text-industrial-500" aria-hidden="true" />
@@ -834,7 +846,7 @@ export function ProgramacaoSemana({
                 <AnimatePresence initial={false}>
                 {cargas.map((ag) => {
                   const concluida = !!ag.confirmado_em
-                  const compacta = concluida && !fichasAbertas.has(ag.id)
+                  const compacta = !fichasAbertas.has(ag.id)
                   // Hora da chegada; se foi confirmada noutro dia (ex.: véspera), mostra a data junto —
                   // a ordem é cronológica real, e sem a data pareceria fora de ordem.
                   const chegada = ag.confirmado_em ? new Date(ag.confirmado_em) : null
@@ -851,7 +863,7 @@ export function ProgramacaoSemana({
                       transition={reduceMotion ? { duration: 0 } : TRANSICAO_FICHA}
                     >
                     {compacta ? (
-                      <CardConcluido ag={ag} hora={horaChegada} onAbrir={() => abrirFicha(ag.id)} />
+                      <CardRecolhido ag={ag} hora={horaChegada} onAbrir={() => abrirFicha(ag.id)} />
                     ) : (
                     <div
                       className={cn(
@@ -995,15 +1007,14 @@ export function ProgramacaoSemana({
                         </div>
                       )}
 
-                      {concluida && (
                         <button
-                          type="button"
-                          onClick={() => recolherFicha(ag.id)}
-                          className="mt-1.5 flex items-center gap-1 text-[11px] font-semibold text-industrial-500 transition-colors hover:text-brand-300"
-                        >
-                          <ChevronUp className="size-3" /> Recolher
-                        </button>
-                      )}
+                        type="button"
+                        onClick={() => recolherFicha(ag.id)}
+                        className="mt-1.5 flex items-center gap-1 text-[11px] font-semibold text-industrial-500 transition-colors hover:text-brand-300"
+                      >
+                        <ChevronUp className="size-3" /> Recolher
+                      </button>
+
                     </div>
                     )}
                     </motion.div>
