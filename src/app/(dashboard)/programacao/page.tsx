@@ -86,6 +86,7 @@ export default async function ProgramacaoPage({
   // 057/058 ainda não rodaram no banco, cai no SELECT antigo pra semana
   // nunca aparecer em branco.
   let { data: itens } = await buscarSemana(`${SELECT_ITENS_FORMULA},
+      ordens_dia:ordens_diarias ( id ),
       transportadora:transportadoras ( id, nome, profile_id, ativo, created_at, updated_at ),
       motorista:motoristas ( id, transportadora_id, nome, whatsapp, created_at, updated_at )`)
   if (!itens) {

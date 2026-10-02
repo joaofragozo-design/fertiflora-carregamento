@@ -21,7 +21,7 @@ interface ResumoMensalProps {
   primeiroMes: string
   /** YYYY-MM-DD de hoje no fuso da fábrica. */
   hoje: string
-  /** Tonelagem e nº de cargas finalizadas por dia (YYYY-MM-DD) dentro do mês. */
+  /** Tonelagem e nº de cargas confirmadas por dia (YYYY-MM-DD) dentro do mês. */
   dias: Record<string, DiaCarregado>
 }
 
@@ -86,7 +86,7 @@ function semanasDoMes(mes: string): Semana[] {
 
 /**
  * Agenda mensal do carregado: um quadro por dia útil com a tonelagem e o nº de
- * cargas finalizadas, o total da semana no fim de cada linha e o total do mês
+ * cargas confirmadas, o total da semana no fim de cada linha e o total do mês
  * no rodapé. Sábado só aparece se algum sábado do mês teve carga.
  */
 export function ResumoMensal({ mes, mesAtual, primeiroMes, hoje, dias }: ResumoMensalProps) {
@@ -121,7 +121,7 @@ export function ResumoMensal({ mes, mesAtual, primeiroMes, hoje, dias }: ResumoM
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <PageTitle className="font-extrabold">Resumo do mês</PageTitle>
-          <p className="mt-1 text-xs text-industrial-600">Toneladas carregadas por dia, cargas finalizadas. Mesma régua do relatório diário.</p>
+          <p className="mt-1 text-xs text-industrial-600">Toneladas por dia das cargas confirmadas na Programação de Carregamento — o mesmo número do total do dia lá.</p>
         </div>
         <div className="flex items-center gap-1.5">
           <button

@@ -40,6 +40,8 @@ export interface Programacao {
   liberado_por:              string | null
   // Marca o envio da mensagem de WhatsApp pro motorista (migration 071).
   whatsapp_enviado_em:       string | null
+  /** Ordens do Dia ligadas (só vem na query da semana da Programação). Vazio + confirmada = ordem excluída. */
+  ordens_dia?:               { id: string }[]
   // Número imutável da ordem de carregamento, atribuído na liberação (migration 067).
   numero_ordem:              number | null
   created_at:    string
@@ -51,6 +53,6 @@ export type ProgramacaoInsert = Omit<
   | 'id' | 'itens' | 'enviado_em' | 'confirmado_em' | 'confirmado_por'
   | 'transportadora_id' | 'transportadora' | 'motorista_id' | 'motorista'
   | 'solicitacao_status' | 'enviado_transportadora_em' | 'solicitado_em' | 'liberado_em' | 'liberado_por'
-  | 'whatsapp_enviado_em' | 'numero_ordem' | 'created_at' | 'updated_at'
+  | 'whatsapp_enviado_em' | 'numero_ordem' | 'created_at' | 'updated_at' | 'ordens_dia'
 >
 export type ProgramacaoUpdate = Partial<ProgramacaoInsert>

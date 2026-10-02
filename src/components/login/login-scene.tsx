@@ -11,7 +11,7 @@ import {
 import { cn } from '@/lib/utils'
 import { WeightReadout } from './weight-readout'
 
-/** Total real carregado na semana corrente (ordens diárias finalizadas, seg–sáb). */
+/** Total real carregado na semana corrente (cargas confirmadas na Programação, seg–sáb). */
 export interface CarregadoSemana {
   tons: number
   cargas: number
@@ -218,7 +218,7 @@ export function LoginScene({ children, carregado }: LoginSceneProps) {
             )}
             <div className="panel-rule shrink-0" />
             <div className="flex shrink-0 justify-between gap-4 pt-2 text-[10px] uppercase tracking-[.1em] text-industrial-400">
-              <span>Ordens finalizadas · seg a sáb</span>
+              <span>Cargas confirmadas · seg a sáb</span>
               <span className="text-right">
                 {carregado
                   ? `Semana ${ddmm(carregado.inicio)} – ${ddmm(carregado.fim)} · ${carregado.cargas} ${carregado.cargas === 1 ? 'carga' : 'cargas'}`

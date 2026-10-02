@@ -472,7 +472,13 @@ export function OrdensParnel({ initialOrdens, initialFormulas, initialClientes, 
   }
 
   async function handleDeleteTruck(id: string) {
-    if (!window.confirm('Remover este caminhão/carga (e todos os itens)?')) return
+    const ordem = ordens.find((o) => o.id === id)
+    // Ordem que veio de uma carga CONFIRMADA na Programação: o Resumo e a
+    // Programação continuam contando essa carga como carregada (régua de 02/10/2026).
+    const msg = ordem?.programacao_id
+      ? 'Esta carga veio da Programação e já está CONFIRMADA lá.\n\nSe remover aqui, ela continua contando como carregada na Programação e no Resumo, e a Programação vai mostrar um alerta de "ordem do dia excluída".\n\nRemover mesmo assim?'
+      : 'Remover este caminhão/carga (e todos os itens)?'
+    if (!window.confirm(msg)) return
     try {
       await svc.deletar(id)
       setOrdens((prev) => prev.filter((o) => o.id !== id))

@@ -4,6 +4,7 @@ import { getAuthContext } from '@/lib/supabase/get-user'
 import { createClient } from '@/lib/supabase/server'
 import { ROUTES, ROLE_DEFAULT_ROUTES } from '@/constants/routes'
 import { ResumoMensal, type DiaCarregado } from './_resumo'
+import { carregadoPorDia, primeiraDataCarregada } from '@/lib/carregado'
 
 export const metadata: Metadata = {
   title: 'Resumo',
@@ -36,8 +37,14 @@ function intervaloDasSemanas(mes: string): { inicio: string; fim: string } {
 
 /**
  * Resumo mensal do que foi carregado — agenda do mês com a tonelagem de cada
- * dia, total por semana e total do mês. A régua é a mesma do relatório diário
- * e do painel do login: ordens diárias FINALIZADAS, tonelagem = soma dos itens.
+ * dia, total por semana e total do mês.
+ *
+ * RÉGUA (decidida pela Logística em 02/10/2026): cargas CONFIRMADAS na
+ * Programação de Carregamento (`confirmado_em`), no dia programado, tonelagem =
+ * soma dos itens programados. É o mesmo número do total do dia na Programação
+ * e do painel do login — fonte única em `src/lib/carregado.ts`. Antes era
+ * "ordens diárias finalizadas", e ajustes/exclusões feitos nas Ordens do Dia
+ * faziam o Resumo divergir da Programação (25/09: 284,50 × 316,50).
  */
 export default async function ResumoPage({
   searchParams,
@@ -58,31 +65,11 @@ export default async function ResumoPage({
 
   const supabase = await createClient()
 
-  // Primeiro carregamento registrado — limite inferior do seletor de mês.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data: primeiro } = await (supabase as any)
-    .from('ordens_diarias')
-    .select('data')
-    .eq('finalizado', true)
-    .order('data', { ascending: true })
-    .limit(1)
-    .maybeSingle()
-  const primeiroMes: string = (primeiro?.data as string | undefined)?.slice(0, 7) ?? mesAtual
+  const primeiro = await primeiraDataCarregada(supabase)
+  const primeiroMes: string = primeiro?.slice(0, 7) ?? mesAtual
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data: ordens } = await (supabase as any)
-    .from('ordens_diarias')
-    .select('data, itens:ordem_itens(tons)')
-    .eq('finalizado', true)
-    .gte('data', intervaloDasSemanas(mes).inicio)
-    .lte('data', intervaloDasSemanas(mes).fim)
-
-  const dias: Record<string, DiaCarregado> = {}
-  for (const o of (ordens ?? []) as { data: string; itens: { tons: number | null }[] | null }[]) {
-    const tons = (o.itens ?? []).reduce((s, i) => s + (i.tons ?? 0), 0)
-    const atual = dias[o.data] ?? { tons: 0, cargas: 0 }
-    dias[o.data] = { tons: atual.tons + tons, cargas: atual.cargas + 1 }
-  }
+  const { inicio, fim } = intervaloDasSemanas(mes)
+  const dias: Record<string, DiaCarregado> = await carregadoPorDia(supabase, inicio, fim)
 
   return (
     <ResumoMensal

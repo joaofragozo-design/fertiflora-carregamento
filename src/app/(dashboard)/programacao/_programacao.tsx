@@ -3,7 +3,7 @@
 import { useState, useMemo, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { Plus, Trash2, Pencil, X, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Printer, Send, CheckCircle2, Truck, Container, RotateCcw, EyeOff, Eye, FileDown, CalendarCheck, CalendarRange, CalendarDays, Clock } from 'lucide-react'
+import { Plus, Trash2, Pencil, X, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Printer, Send, CheckCircle2, Truck, Container, RotateCcw, EyeOff, Eye, FileDown, CalendarCheck, CalendarRange, CalendarDays, Clock, AlertTriangle } from 'lucide-react'
 import { toast } from 'sonner'
 import { AnimatePresence, motion, useReducedMotion, type Transition } from 'motion/react'
 import { createClient } from '@/lib/supabase/client'
@@ -151,6 +151,11 @@ function CardRecolhido({ ag, hora, onAbrir }: { ag: Programacao; hora: string | 
             ? <CheckCircle2 className="size-3.5 shrink-0 text-brand-400" aria-hidden="true" />
             : <Clock className="size-3.5 shrink-0 text-amber-400" aria-hidden="true" />}
           <span className="font-mono font-bold text-industrial-800">{tonsDoAgendamento(ag).toFixed(2)} ton</span>
+          {ordemExcluida(ag) && (
+            <span className="flex items-center gap-0.5 font-semibold text-amber-300" title="A ordem do dia desta carga foi excluída nas Ordens do Dia — ela continua contando como carregada.">
+              <AlertTriangle className="size-3.5" aria-hidden="true" /> ordem excluída
+            </span>
+          )}
           {concluida
             ? hora && <span>· chegou {hora}</span>
             : <span className="text-amber-300/90">· {ag.solicitacao_status ? SOLICITACAO_STATUS_LABEL[ag.solicitacao_status].toLowerCase() : 'sem transportadora'}</span>}
@@ -159,6 +164,11 @@ function CardRecolhido({ ag, hora, onAbrir }: { ag: Programacao; hora: string | 
       <ChevronDown className="mt-0.5 size-3.5 shrink-0 text-industrial-500" aria-hidden="true" />
     </button>
   )
+}
+
+/** Carga confirmada cuja ordem do dia foi excluída (régua de 02/10/2026: continua contando como carregada). */
+function ordemExcluida(ag: Programacao): boolean {
+  return !!ag.confirmado_em && !!ag.enviado_em && Array.isArray(ag.ordens_dia) && ag.ordens_dia.length === 0
 }
 
 function pad(n: number): string {
@@ -890,6 +900,12 @@ export function ProgramacaoSemana({
                               title={`Caminhão chegou às ${new Date(ag.confirmado_em!).toLocaleTimeString('pt-BR')}${ag.confirmado_por ? ` · confirmado por ${ag.confirmado_por}` : ''}`}
                             >
                               <Truck className="size-3.5 shrink-0" /> Chegou às {horaChegada}
+                            </p>
+                          )}
+                          {ordemExcluida(ag) && (
+                            <p className="mt-1 flex items-start gap-1 rounded-md border border-amber-500/40 bg-amber-500/10 px-2 py-1 text-[11px] font-semibold text-amber-300">
+                              <AlertTriangle className="mt-px size-3.5 shrink-0" />
+                              A ordem do dia desta carga foi excluída. Ela continua contando como carregada no Resumo.
                             </p>
                           )}
                         </div>

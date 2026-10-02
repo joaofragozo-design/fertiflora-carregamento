@@ -37,13 +37,14 @@ function hojeEmBrasilia(): Date {
 }
 
 /**
- * Total carregado na semana corrente (seg–sáb), pela mesma régua do relatório
- * diário: ordens diárias FINALIZADAS, tonelagem = soma dos itens. O login não
+ * Total carregado na semana corrente (seg–sáb), pela mesma régua do Resumo e
+ * da Programação: cargas CONFIRMADAS, tonelagem = soma dos itens programados. O login não
  * tem sessão (RLS bloqueia o anon), então lê com o service role no servidor —
  * é um agregado sem nenhum dado de cliente. Qualquer falha vira `null` e o
  * painel mostra "sem leitura" em vez de um número inventado.
  */
 async function carregadoNaSemana(): Promise<CarregadoSemana | null> {
+  const { carregadoPorDia } = await import('@/lib/carregado')
   try {
     const { supabaseAdmin } = await import('@/lib/supabase/admin')
     const hoje = hojeEmBrasilia()
@@ -55,17 +56,12 @@ async function carregadoNaSemana(): Promise<CarregadoSemana | null> {
     const inicio = iso(segunda)
     const fim = iso(sabado)
 
-    const { data, error } = await supabaseAdmin
-      .from('ordens_diarias')
-      .select('id, itens:ordem_itens(tons)')
-      .eq('finalizado', true)
-      .gte('data', inicio)
-      .lte('data', fim)
-    if (error) throw error
-
-    const ordens = (data ?? []) as { id: string; itens: { tons: number | null }[] | null }[]
-    const tons = ordens.reduce((s, o) => s + (o.itens ?? []).reduce((a, i) => a + (i.tons ?? 0), 0), 0)
-    return { tons, cargas: ordens.length, inicio, fim }
+    // Mesma régua do Resumo e da Programação (cargas confirmadas) — src/lib/carregado.ts
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const dias = await carregadoPorDia(supabaseAdmin as any, inicio, fim)
+    const tons = Object.values(dias).reduce((s, d) => s + d.tons, 0)
+    const cargas = Object.values(dias).reduce((s, d) => s + d.cargas, 0)
+    return { tons, cargas, inicio, fim }
   } catch (err) {
     console.error('[login] total carregado na semana indisponível:', err)
     return null
