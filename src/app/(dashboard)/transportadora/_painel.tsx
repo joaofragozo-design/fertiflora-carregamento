@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Plus, X, Truck, Clock, CheckCircle2, Send, AlertTriangle, Pencil, Trash2, Users } from 'lucide-react'
+import { Plus, X, Truck, Clock, CheckCircle2, Send, AlertTriangle, Pencil, Trash2, Users, ClipboardList } from 'lucide-react'
 import { toast } from 'sonner'
 import { createClient } from '@/lib/supabase/client'
 import { ProgramacaoService } from '@/services/programacao.service'
@@ -191,6 +191,24 @@ export function PainelTransportadora({ transportadora, initialAgendamentos, init
 
   const temSacaria = (ag: Programacao) => (ag.itens ?? []).some((it) => it.embalagem === 'SACOS')
 
+  /** Observação lançada pela Fertiflora no agendamento (nº do pedido, referência da entrega etc.).
+   *  É o dado que a transportadora usa pra identificar a carga ao fazer o agendamento dela —
+   *  por isso aparece em destaque em todos os estágios do card. */
+  function CardObservacao({ ag }: { ag: Programacao }) {
+    const texto = (ag.observacao ?? '').trim()
+    if (!texto) return null
+    return (
+      <div className="mt-2 flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2">
+        <ClipboardList className="mt-0.5 size-4 shrink-0 text-amber-300" aria-hidden="true" />
+        <div className="min-w-0">
+          <p className="text-[10px] font-bold uppercase tracking-wide text-amber-300">Observação / nº do pedido</p>
+          <p className="break-words text-sm font-semibold text-industrial-900">{texto}</p>
+        </div>
+      </div>
+    )
+  }
+
+
   return (
     <div className="flex flex-col gap-5 max-w-4xl">
       <div>
@@ -244,7 +262,7 @@ export function PainelTransportadora({ transportadora, initialAgendamentos, init
                   <button
                     type="button"
                     onClick={() => abrirEdicaoMotorista(m)}
-                    title="Editar motorista"
+                    title="Editar motorista" aria-label="Editar motorista"
                     className="flex items-center justify-center rounded-lg border border-industrial-400 text-industrial-600 hover:border-brand-500 hover:text-brand-300 p-2 transition-colors"
                   >
                     <Pencil className="size-4" />
@@ -253,7 +271,7 @@ export function PainelTransportadora({ transportadora, initialAgendamentos, init
                     type="button"
                     onClick={() => excluirMotorista(m)}
                     disabled={excluindoMotoristaId === m.id}
-                    title="Excluir motorista"
+                    title="Excluir motorista" aria-label="Excluir motorista"
                     className="flex items-center justify-center rounded-lg border border-industrial-400 text-industrial-600 hover:border-red-500 hover:text-red-400 p-2 transition-colors disabled:opacity-50"
                   >
                     <Trash2 className="size-4" />
@@ -286,6 +304,7 @@ export function PainelTransportadora({ transportadora, initialAgendamentos, init
                   )}
                 </div>
                 <CardItens ag={ag} />
+                <CardObservacao ag={ag} />
 
                 <div className="flex items-end gap-2 mt-3 flex-wrap">
                   <label className="text-xs font-medium text-industrial-600 flex-1 min-w-[200px]">Motorista
@@ -341,6 +360,7 @@ export function PainelTransportadora({ transportadora, initialAgendamentos, init
                   </span>
                 </div>
                 <CardItens ag={ag} />
+                <CardObservacao ag={ag} />
               </div>
             ))}
           </div>
@@ -387,6 +407,7 @@ export function PainelTransportadora({ transportadora, initialAgendamentos, init
                     </div>
                   </div>
                   <CardItens ag={ag} />
+                  <CardObservacao ag={ag} />
                   {temSacaria(ag) && !expirado && (
                     <p className="text-[11px] font-bold text-amber-300 mt-1.5">⚠ Carga em sacaria: apresentar-se até as 10h da manhã.</p>
                   )}
@@ -407,7 +428,7 @@ export function PainelTransportadora({ transportadora, initialAgendamentos, init
           <div className="w-full max-w-md rounded-xl bg-industrial-100 border border-industrial-300 p-5 flex flex-col gap-3 my-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <h2 className="font-display text-base font-semibold text-industrial-900">{editandoMotoristaId ? 'Editar motorista' : 'Novo motorista'}</h2>
-              <button type="button" onClick={() => { setFormMotorista(null); setEditandoMotoristaId(null) }} className="text-industrial-600 hover:text-industrial-900"><X className="size-5" /></button>
+              <button type="button" onClick={() => { setFormMotorista(null); setEditandoMotoristaId(null) }} aria-label="Fechar" className="text-industrial-600 hover:text-industrial-900"><X className="size-5" aria-hidden="true" /></button>
             </div>
 
             <label className="text-xs font-medium text-industrial-600">Nome do motorista
