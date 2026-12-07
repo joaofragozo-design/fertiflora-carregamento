@@ -1,0 +1,1 @@
+Fatal Error: HW capability found: 0xFFCBFBFF 0xFFFAF38B, but HW capability requested: 0x200000 0x00.
