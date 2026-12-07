@@ -39,6 +39,10 @@ export function CommandPalette({ open, onOpenChange, user, onSignOut, onToggleSi
 
   function ir(href: string) {
     onOpenChange(false)
+    if (/^https?:/.test(href)) {
+      window.open(href, '_blank', 'noopener,noreferrer')
+      return
+    }
     router.push(href)
   }
 

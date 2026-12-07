@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, ClipboardList, Truck, CalendarDays, CalendarRange, FileSpreadsheet, Container, Package, Tv, Inbox,
-  BookUser, Route, CalendarCheck, Settings, Forklift,
+  BookUser, Route, CalendarCheck, Settings, Forklift, FileCheck,
 } from 'lucide-react'
 import type { AppUser } from '@/types'
 
@@ -9,6 +9,8 @@ export interface NavItem {
   label: string
   icon:  React.ElementType
   roles: AppUser['role'][]
+  /** Link pra outro sistema: abre em nova aba. */
+  externo?: boolean
 }
 
 /** Grupo recolhível do menu lateral. Só aparece pro perfil que enxerga ao menos um item dele. */
@@ -90,6 +92,12 @@ export const NAV_ENTRIES: NavEntry[] = [
   {
     kind: 'group',
     group: { id: 'logistica', label: 'Logística', icon: Route, items: [ordensDoDia, programacaoCarregamento, programacaoRecebimento] },
+  },
+  {
+    // Conferência de CT-e/canhotos/faturas: sistema separado, com login próprio. Só perfis internos —
+    // lá aparecem faturas e valores de frete de todas as transportadoras.
+    kind: 'item',
+    item: { href: 'https://fertiflora-cte.vercel.app', label: 'Conferência de Fretes', icon: FileCheck, roles: ['admin', 'logistica', 'logistica_02', 'faturamento'], externo: true },
   },
   {
     kind: 'group',
