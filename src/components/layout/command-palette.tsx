@@ -43,6 +43,11 @@ export function CommandPalette({ open, onOpenChange, user, onSignOut, onToggleSi
       window.open(href, '_blank', 'noopener,noreferrer')
       return
     }
+    // Outro sistema do portal (/cte, /vendas, /): navegação normal, sem o prefixo /logistica.
+    if (NAV_ITEMS.some((i) => i.href === href && i.externo)) {
+      window.location.href = href
+      return
+    }
     router.push(href)
   }
 

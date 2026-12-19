@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
-import { X, LogOut, ChevronDown, ExternalLink } from 'lucide-react'
+import { X, LogOut, ChevronDown, ArrowUpRight } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { cn } from '@/lib/utils'
 import { NAV_ITEMS, navEntriesForRole, type NavGroup, type NavItem } from '@/constants/nav-items'
@@ -56,12 +56,12 @@ const GLIDE = [0.16, 1, 0.3, 1] as const
 /** Link de navegação — solto no primeiro nível ou aninhado dentro de um grupo. */
 function NavLink({ item, active, nested, onClick }: { item: NavItem; active: boolean; nested?: boolean; onClick?: () => void }) {
   const Icon = item.icon
+  // Outro sistema do portal: <a> normal — o Link do Next colocaria /logistica na frente.
+  const Ancora = item.externo ? 'a' : Link
   return (
-    <Link
+    <Ancora
       href={item.href}
       onClick={onClick}
-      target={item.externo ? '_blank' : undefined}
-      rel={item.externo ? 'noopener noreferrer' : undefined}
       aria-current={active ? 'page' : undefined}
       className={cn(
         'group relative flex items-center gap-3 rounded-xl px-3 py-2 text-sm leading-tight transition-colors duration-200',
@@ -79,8 +79,8 @@ function NavLink({ item, active, nested, onClick }: { item: NavItem; active: boo
       )}
       <Icon className={cn('size-[18px] shrink-0 transition-colors', active ? 'text-brand-600' : 'text-spruce-200/70 group-hover:text-white')} />
       <span>{item.label}</span>
-      {item.externo && <ExternalLink aria-label="abre em nova aba" className="ml-auto size-3.5 shrink-0 text-spruce-200/50" />}
-    </Link>
+      {item.externo && <ArrowUpRight aria-label="outro sistema" className="ml-auto size-3.5 shrink-0 text-spruce-200/50" />}
+    </Ancora>
   )
 }
 
@@ -153,7 +153,7 @@ export function Sidebar({ user, isOpen = true, collapsed = false, onClose, onSig
   const entries      = useMemo(() => navEntriesForRole(user?.role), [user?.role])
   const inicial      = (user?.apelido || user?.username || '?').trim().charAt(0).toUpperCase()
 
-  const ativo = (item: NavItem) => isItemActive(item.href, pathname, searchParams)
+  const ativo = (item: NavItem) => !item.externo && isItemActive(item.href, pathname, searchParams)
   const grupoAtivoId = useMemo(
     () => entries.find((e): e is Extract<typeof e, { kind: 'group' }> => e.kind === 'group' && e.group.items.some(ativo))?.group.id ?? null,
     // eslint-disable-next-line react-hooks/exhaustive-deps

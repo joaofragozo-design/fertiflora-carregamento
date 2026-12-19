@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, ClipboardList, Truck, CalendarDays, CalendarRange, FileSpreadsheet, Container, Package, Tv, Inbox,
-  BookUser, Route, CalendarCheck, Settings, Forklift, FileCheck,
+  BookUser, Route, CalendarCheck, Settings, Forklift, FileCheck, LayoutGrid, ShoppingBag, House,
 } from 'lucide-react'
 import type { AppUser } from '@/types'
 
@@ -9,7 +9,7 @@ export interface NavItem {
   label: string
   icon:  React.ElementType
   roles: AppUser['role'][]
-  /** Link pra outro sistema: abre em nova aba. */
+  /** Outro sistema do portal fertiflora.vercel.app (/cte, /vendas, /): link normal, sem o prefixo /logistica. */
   externo?: boolean
 }
 
@@ -94,12 +94,6 @@ export const NAV_ENTRIES: NavEntry[] = [
     group: { id: 'logistica', label: 'Logística', icon: Route, items: [ordensDoDia, programacaoCarregamento, programacaoRecebimento] },
   },
   {
-    // Conferência de CT-e/canhotos/faturas: sistema separado, com login próprio. Só perfis internos —
-    // lá aparecem faturas e valores de frete de todas as transportadoras.
-    kind: 'item',
-    item: { href: 'https://fertiflora-cte.vercel.app', label: 'Conferência de Fretes', icon: FileCheck, roles: ['admin', 'logistica', 'logistica_02', 'faturamento'], externo: true },
-  },
-  {
     kind: 'group',
     group: { id: 'carregamento', label: 'Carregamento', icon: Truck, items: [painelTv] },
   },
@@ -127,6 +121,18 @@ export const NAV_ENTRIES: NavEntry[] = [
     // Configurações do próprio perfil (foto e nome de exibição) — não mexe no login.
     kind: 'item',
     item: { href: '/configuracoes', label: 'Configurações', icon: Settings, roles: ['admin', 'logistica', 'logistica_02', 'faturamento', 'operador_carregamento', 'operador_pa'] },
+  },
+  {
+    // Portal fertiflora.vercel.app (19/12/2026): os outros sistemas no mesmo endereço, com o mesmo login.
+    // Conferência de Fretes só para perfis internos — lá aparecem faturas e fretes de todas as transportadoras.
+    kind: 'group',
+    group: {
+      id: 'sistemas', label: 'Sistemas', icon: LayoutGrid, items: [
+        { href: '/cte', label: 'Conferência de Fretes', icon: FileCheck, roles: ['admin', 'logistica', 'logistica_02', 'faturamento'], externo: true },
+        { href: '/vendas', label: 'FertiVendas', icon: ShoppingBag, roles: ['admin'], externo: true },
+        { href: '/', label: 'Início', icon: House, roles: ['admin', 'logistica', 'logistica_02', 'faturamento', 'operador_carregamento', 'operador_pa', 'transportadora'], externo: true },
+      ],
+    },
   },
 ]
 

@@ -1,3 +1,4 @@
+import { comBase } from '@/lib/base'
 import { createServerClient } from '@supabase/ssr'
 import { type NextRequest, NextResponse } from 'next/server'
 import type { Database } from '@/types/database'
@@ -96,10 +97,10 @@ export async function updateSession(request: NextRequest) {
     )
 
   if (semSessao && !isPublicRoute) {
-    const url = request.nextUrl.clone()
-    url.pathname = ROUTES.LOGIN
-    url.searchParams.set('next', pathname)
-    return NextResponse.redirect(url)
+    // Em produção o app fica atrás do portal (fertiflora.vercel.app/logistica): o login tem que abrir lá,
+    // não no endereço interno deste projeto. Sem portal (desenvolvimento, prévia), no próprio endereço.
+    const origem = process.env.NEXT_PUBLIC_PORTAL_URL || request.nextUrl.origin
+    return NextResponse.redirect(new URL(`${comBase(ROUTES.LOGIN)}?next=${encodeURIComponent(pathname)}`, origem))
   }
 
   return supabaseResponse

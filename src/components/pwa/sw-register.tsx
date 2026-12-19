@@ -1,5 +1,6 @@
 'use client'
 
+import { comBase } from '@/lib/base'
 import { useEffect } from 'react'
 
 const RELOAD_FLAG = 'ff-chunk-reload-attempted'
@@ -25,7 +26,7 @@ export function SwRegister() {
   useEffect(() => {
     if ('serviceWorker' in navigator) {
       if (process.env.NODE_ENV === 'production') {
-        navigator.serviceWorker.register('/sw.js').catch(() => {})
+        navigator.serviceWorker.register(comBase('/sw.js'), { scope: comBase('/') }).catch(() => {})
       } else {
         // Em dev, um SW registrado numa sessão anterior serviria CSS/JS
         // desatualizado via cache-first, mostrando uma tela "congelada"

@@ -1,5 +1,6 @@
 'use client'
 
+import { comBase } from '@/lib/base'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -48,7 +49,7 @@ export function LoginForm({ supabaseConfigured = true }: LoginFormProps) {
       // do Supabase sejam enviados na próxima request SSR ao DashboardLayout.
       // router.push + router.refresh criam corrida de condição nos cookies.
       const next        = searchParams.get('next')
-      const destination = next ?? ROUTES.CARREGAMENTO
+      const destination = comBase(next?.startsWith('/') ? next : ROUTES.CARREGAMENTO)
       // O caminhão sai da balança antes da troca de tela (imediato com reduced-motion).
       await sairDaCena()
       window.location.href = destination

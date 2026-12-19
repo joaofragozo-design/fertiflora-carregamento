@@ -1,3 +1,4 @@
+import { comBase } from '@/lib/base'
 import type { Metadata, Viewport } from 'next'
 import { Inter, Outfit } from 'next/font/google'
 import localFont from 'next/font/local'
@@ -38,7 +39,7 @@ export const metadata: Metadata = {
     template: 'FertiLog',
   },
   description: 'FertiLog — sistema de carregamento e logística da Fertiflora.',
-  manifest: '/manifest.webmanifest',
+  manifest: comBase('/manifest.webmanifest'),
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',

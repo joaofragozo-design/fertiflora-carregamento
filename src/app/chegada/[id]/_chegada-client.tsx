@@ -1,5 +1,6 @@
 'use client'
 
+import { comBase } from '@/lib/base'
 import { useEffect, useRef, useState } from 'react'
 import { MapPin, CheckCircle2, LoaderCircle, TriangleAlert, Navigation, Radar, Square } from 'lucide-react'
 import { FABRICA_COORDS } from '@/lib/geo'
@@ -48,7 +49,7 @@ export function ChegadaClient({ recebimentoId, jaConfirmado }: ChegadaClientProp
     if (enviandoRef.current) return
     enviandoRef.current = true
     try {
-      const res = await fetch(`/api/recebimento/${recebimentoId}/localizacao`, {
+      const res = await fetch(comBase(`/api/recebimento/${recebimentoId}/localizacao`), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ lat, lng }),
@@ -103,7 +104,7 @@ export function ChegadaClient({ recebimentoId, jaConfirmado }: ChegadaClientProp
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
         try {
-          const res = await fetch(`/api/recebimento/${recebimentoId}/confirmar-chegada`, {
+          const res = await fetch(comBase(`/api/recebimento/${recebimentoId}/confirmar-chegada`), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ lat: pos.coords.latitude, lng: pos.coords.longitude }),

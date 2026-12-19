@@ -1,5 +1,6 @@
 'use client'
 
+import { comBase } from '@/lib/base'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CheckCircle2, Container, FileDown, MessageCircle, Trash2, Pencil, X } from 'lucide-react'
 import { toast } from 'sonner'
@@ -151,7 +152,7 @@ export function PainelSolicitacoes({ initialSolicitacoes, usuario }: PainelSolic
     if (!ag.motorista?.whatsapp) return
     setEnviandoId(ag.id)
     try {
-      const res = await fetch(`/api/whatsapp/liberar/${ag.id}`, { method: 'POST' })
+      const res = await fetch(comBase(`/api/whatsapp/liberar/${ag.id}`), { method: 'POST' })
       const json = await res.json().catch(() => null)
       if (!res.ok) {
         // Envio automático falhou (WuzAPI fora do ar, número desconectado etc.)
@@ -365,7 +366,7 @@ export function PainelSolicitacoes({ initialSolicitacoes, usuario }: PainelSolic
               </button>
               {ag.numero_ordem && (
                 <a
-                  href={`/api/programacao/${ag.id}/ordem-pdf`}
+                  href={comBase(`/api/programacao/${ag.id}/ordem-pdf`)}
                   target="_blank"
                   rel="noopener noreferrer"
                   title="Baixar ordem de carregamento em PDF"

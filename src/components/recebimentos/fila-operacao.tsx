@@ -1,5 +1,6 @@
 'use client'
 
+import { comBase } from '@/lib/base'
 import { Truck, PlayCircle, Flag, PackageCheck, Link2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils/cn'
@@ -53,7 +54,7 @@ function ddmm(iso: string): string {
 }
 
 function copiarLinkChegada(r: RecebimentoPrevisto) {
-  const link = `${window.location.origin}/chegada/${r.id}`
+  const link = `${window.location.origin}${comBase(`/chegada/${r.id}`)}`
   navigator.clipboard.writeText(link).then(
     () => toast.success('Link de chegada copiado — envie pro motorista.'),
     () => toast.error('Não foi possível copiar o link.'),

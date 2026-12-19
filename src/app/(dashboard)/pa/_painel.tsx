@@ -1,5 +1,6 @@
 'use client'
 
+import { comBase } from '@/lib/base'
 import { useState, useCallback } from 'react'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
@@ -53,7 +54,7 @@ const ELEVEN_VOICE_ID = '4J31DrhygVjvFsoj7BsM'
 
 async function falarElevenLabs(texto: string) {
   try {
-    const res = await fetch('/api/tts', {
+    const res = await fetch(comBase('/api/tts'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text: prepararFala(texto), voiceId: ELEVEN_VOICE_ID }),

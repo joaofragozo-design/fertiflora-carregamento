@@ -1,5 +1,6 @@
 'use client'
 
+import { comBase } from '@/lib/base'
 import { useMemo, useRef, useState } from 'react'
 import { Plus, X, Container, KeyRound, Copy, Pencil, ChevronDown, ChevronRight, Trash2, Users } from 'lucide-react'
 import { toast } from 'sonner'
@@ -136,7 +137,7 @@ export function GestaoTransportadoras({ initialTransportadoras, initialMotorista
     if (!form) return
     setSalvando(true)
     try {
-      const res = await fetch('/api/transportadoras', {
+      const res = await fetch(comBase('/api/transportadoras'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
@@ -181,7 +182,7 @@ export function GestaoTransportadoras({ initialTransportadoras, initialMotorista
 
   function copiarCredenciais() {
     if (!credenciais) return
-    const texto = `Acesso ao sistema de carregamento FERTIFLORA\nUsuário: ${credenciais.username}\nSenha: ${credenciais.senha}\n${window.location.origin}/login`
+    const texto = `Acesso ao sistema de carregamento FERTIFLORA\nUsuário: ${credenciais.username}\nSenha: ${credenciais.senha}\n${window.location.origin}${comBase('/login')}`
     navigator.clipboard.writeText(texto).then(
       () => toast.success('Credenciais copiadas.'),
       () => toast.error('Não foi possível copiar.'),

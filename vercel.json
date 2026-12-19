@@ -1,7 +1,7 @@
 {
   "crons": [
     {
-      "path": "/api/cron/relatorio-diario",
+      "path": "/logistica/api/cron/relatorio-diario",
       "schedule": "59 2 * * *"
     }
   ]

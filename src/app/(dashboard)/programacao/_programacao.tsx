@@ -1,5 +1,6 @@
 'use client'
 
+import { comBase } from '@/lib/base'
 import { useState, useMemo, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -958,7 +959,7 @@ export function ProgramacaoSemana({
                       {/* Documento pra portaria — só existe depois de liberado (numero_ordem). */}
                       {ag.numero_ordem && (
                         <a
-                          href={`/api/programacao/${ag.id}/ordem-pdf`}
+                          href={comBase(`/api/programacao/${ag.id}/ordem-pdf`)}
                           target="_blank"
                           rel="noopener noreferrer"
                           title="Gerar ordem de carregamento em PDF"

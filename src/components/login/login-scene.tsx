@@ -1,5 +1,6 @@
 'use client'
 
+import { comBase } from '@/lib/base'
 import Image from 'next/image'
 import {
   createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode,
@@ -233,7 +234,7 @@ export function LoginScene({ children, carregado }: LoginSceneProps) {
               style={{ aspectRatio: `${PONTE.w} / ${PONTE.h}` }}
             >
               <Image
-                src="/login/ponte-vazia.jpg"
+                src={comBase('/login/ponte-vazia.jpg')}
                 alt=""
                 fill
                 sizes="(min-width: 1080px) 1000px, 100vw"
@@ -248,7 +249,7 @@ export function LoginScene({ children, carregado }: LoginSceneProps) {
               >
                 <motion.div className="absolute inset-0" style={{ x: reduceMotion ? 0 : xScroll }}>
                   <Image
-                    src="/login/caminhao-tanque.jpg"
+                    src={comBase('/login/caminhao-tanque.jpg')}
                     alt=""
                     fill
                     sizes="(min-width: 1080px) 645px, 64vw"

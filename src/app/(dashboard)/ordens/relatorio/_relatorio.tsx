@@ -1,5 +1,6 @@
 'use client'
 
+import { comBase } from '@/lib/base'
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { Printer, ArrowLeft, Mail } from 'lucide-react'
@@ -44,7 +45,7 @@ export function RelatorioDiario({ ordens, data }: RelatorioDiarioProps) {
   async function enviarPorEmail() {
     setEnviando(true)
     try {
-      const res = await fetch('/api/relatorio/enviar-email', {
+      const res = await fetch(comBase('/api/relatorio/enviar-email'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ data }),

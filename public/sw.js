@@ -1,6 +1,8 @@
 // v4: ícones novos (folha verde sobre oliva) — versão nova descarta o cache
 // antigo que ainda servia os ícones da identidade anterior
-const CACHE = 'fertiflora-v4'
+const CACHE = 'fertiflora-v5' // v5: app mudou para fertiflora.vercel.app/logistica (portal)
+// Prefixo do app no portal ("/logistica"), tirado do escopo do próprio service worker.
+const BASE = new URL(self.registration.scope).pathname.replace(/\/$/, '')
 
 self.addEventListener('install', () => self.skipWaiting())
 
@@ -18,9 +20,11 @@ self.addEventListener('fetch', (e) => {
 
   // Só cacheia assets estáticos do Next.js — nunca HTML/navegação
   const isStaticAsset =
-    url.pathname.startsWith('/_next/static/') ||
-    url.pathname.startsWith('/icons/') ||
-    url.pathname === '/fertiflora-mark-verde.png'
+    url.origin === self.location.origin && (
+      url.pathname.startsWith(BASE + '/_next/static/') ||
+      url.pathname.startsWith(BASE + '/icons/') ||
+      url.pathname === BASE + '/fertiflora-mark-verde.png'
+    )
 
   if (!isStaticAsset) return // deixa o browser lidar normalmente
 
